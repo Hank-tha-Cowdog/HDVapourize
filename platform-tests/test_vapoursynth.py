@@ -85,13 +85,19 @@ def check_havsfunc():
 
 def test_basic_pipeline(core, video_path=None):
     """Test a basic VapourSynth pipeline."""
+    import vapoursynth as vs
     print_header("Basic Pipeline Test")
 
     if video_path and os.path.exists(video_path):
         # Test with real video
         try:
-            clip = core.ffms2.Source(video_path, cache=False)
-            print_result("Load video (ffms2)", True, f"{clip.width}x{clip.height}, {clip.num_frames} frames")
+            # Try lsmas first, then ffms2
+            try:
+                clip = core.lsmas.LWLibavSource(video_path)
+                print_result("Load video (lsmas)", True, f"{clip.width}x{clip.height}, {clip.num_frames} frames")
+            except:
+                clip = core.ffms2.Source(video_path, cache=False)
+                print_result("Load video (ffms2)", True, f"{clip.width}x{clip.height}, {clip.num_frames} frames")
 
             # Test resize
             resized = core.resize.Bilinear(clip, width=640, height=360)
@@ -197,13 +203,20 @@ def main():
     # Summary
     print_header("Summary")
 
-    critical = ['vapoursynth', 'ffmpeg', 'ffprobe', 'vspipe', 'ffms2', 'nnedi3', 'mv', 'havsfunc']
-    optional = ['lsmas']
+    # Source loader: ffms2 OR lsmas is required (not both)
+    has_source_loader = results.get('ffms2', False) or results.get('lsmas', False)
+    results['source_loader'] = has_source_loader
+
+    critical = ['vapoursynth', 'ffmpeg', 'ffprobe', 'vspipe', 'source_loader', 'nnedi3', 'mv', 'havsfunc']
 
     critical_pass = sum(1 for k in critical if results.get(k, False))
     critical_total = len(critical)
 
     print(f"\n  Critical components: {critical_pass}/{critical_total} passed")
+
+    if has_source_loader:
+        loader = "ffms2" if results.get('ffms2') else "lsmas"
+        print(f"  Source loader: {loader}")
 
     if critical_pass == critical_total:
         print("\n  \033[92mAll critical components are working!\033[0m")
