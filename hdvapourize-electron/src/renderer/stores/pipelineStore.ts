@@ -255,21 +255,6 @@ export const usePipelineStore = create<PipelineState>((set, get) => ({
         state.addLog('warn', `Job cancelled: ${event.jobId}`, 'system');
         break;
 
-      case 'progress:rewrap':
-        set(
-          produce((s: PipelineState) => {
-            s.status.stage = 'rewrap';
-            s.status.progress = {
-              stage: 'rewrap',
-              currentFrame: event.currentFrame,
-              totalFrames: event.totalFrames,
-              fps: 0,
-              percentage: event.percentage,
-            };
-          })
-        );
-        break;
-
       case 'progress:processing':
       case 'progress:encoding':
         set(

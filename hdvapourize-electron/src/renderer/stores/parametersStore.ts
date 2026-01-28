@@ -61,6 +61,7 @@ interface ParametersState {
   setHorizontalBlend: (value: number) => void;
 
   // Actions - Upscaling
+  setUpscalingEnabled: (enabled: boolean) => void;
   setNNSize: (size: UpscalingParameters['nnSize']) => void;
   setNeuronCount: (count: UpscalingParameters['neuronCount']) => void;
   setQualityLevel: (level: number) => void;
@@ -355,6 +356,14 @@ export const useParametersStore = create<ParametersState>((set) => ({
     ),
 
   // Upscaling
+  setUpscalingEnabled: (enabled) =>
+    set(
+      produce((state: ParametersState) => {
+        state.parameters.upscaling.enabled = enabled;
+        state.isDirty = true;
+      })
+    ),
+
   setNNSize: (size) =>
     set(
       produce((state: ParametersState) => {

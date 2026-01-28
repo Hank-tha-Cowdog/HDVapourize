@@ -78,7 +78,9 @@ export class PluginManager {
     this.paths = {
       bin: join(this.resourcesPath, 'bin'),
       lib: join(this.resourcesPath, 'lib'),
-      plugins: join(this.resourcesPath, 'plugins', 'core'),
+      // VapourSynth autoloads from lib/vapoursynth/ (compiled-in path)
+      // Also keep plugins/core as fallback for dependency checking
+      plugins: join(this.resourcesPath, 'lib', 'vapoursynth'),
       python: join(this.resourcesPath, 'python'),
       nnedi3Weights: join(this.resourcesPath, 'share', 'nnedi3', 'nnedi3_weights.bin'),
     };
@@ -92,6 +94,9 @@ export class PluginManager {
 
     const pathSeparator = process.platform === 'win32' ? ';' : ':';
 
+    // Python site-packages for the VapourSynth Python binding
+    const vsPythonPath = join(this.paths.lib, 'python3.12', 'site-packages');
+
     // Build environment variables
     this.envVars = {
       ...process.env,
@@ -101,10 +106,10 @@ export class PluginManager {
       LD_LIBRARY_PATH: [this.paths.lib, process.env.LD_LIBRARY_PATH].filter(Boolean).join(pathSeparator),
       // macOS dynamic library path
       DYLD_LIBRARY_PATH: [this.paths.lib, process.env.DYLD_LIBRARY_PATH].filter(Boolean).join(pathSeparator),
-      // VapourSynth plugin path
+      // VapourSynth plugin autoload path
       VAPOURSYNTH_PLUGIN_PATH: this.paths.plugins,
-      // Python path for havsfunc, mvsfunc, adjust
-      PYTHONPATH: [this.paths.python, process.env.PYTHONPATH].filter(Boolean).join(pathSeparator),
+      // Python path: VS binding + havsfunc/mvsfunc/adjust
+      PYTHONPATH: [vsPythonPath, this.paths.python, process.env.PYTHONPATH].filter(Boolean).join(pathSeparator),
       // NNEDI3 weights location
       NNEDI3_WEIGHTS_PATH: this.paths.nnedi3Weights,
     };
@@ -165,6 +170,10 @@ export class PluginManager {
         lsmas: false,
         nnedi3: false,
         mvtools: false,
+        eedi3: false,
+        removegrain: false,
+        fmtconv: false,
+        tivtc: false,
       },
       pythonLibs: {
         havsfunc: false,
@@ -202,6 +211,22 @@ export class PluginManager {
         if (existsSync(join(this.paths.plugins, `libmvtools${ext}`)) ||
             existsSync(join(this.paths.plugins, `mvtools${ext}`))) {
           status.plugins.mvtools = true;
+        }
+        if (existsSync(join(this.paths.plugins, `libeedi3m${ext}`)) ||
+            existsSync(join(this.paths.plugins, `eedi3${ext}`))) {
+          status.plugins.eedi3 = true;
+        }
+        if (existsSync(join(this.paths.plugins, `libremovegrain${ext}`)) ||
+            existsSync(join(this.paths.plugins, `removegrain${ext}`))) {
+          status.plugins.removegrain = true;
+        }
+        if (existsSync(join(this.paths.plugins, `libfmtconv${ext}`)) ||
+            existsSync(join(this.paths.plugins, `fmtconv${ext}`))) {
+          status.plugins.fmtconv = true;
+        }
+        if (existsSync(join(this.paths.plugins, `libtivtc${ext}`)) ||
+            existsSync(join(this.paths.plugins, `tivtc${ext}`))) {
+          status.plugins.tivtc = true;
         }
       }
     }

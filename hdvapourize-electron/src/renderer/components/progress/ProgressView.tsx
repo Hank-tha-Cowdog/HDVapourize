@@ -41,22 +41,6 @@ export function ProgressView() {
     <div className="p-4 border-t border-hd-border bg-hd-bg-secondary">
       {/* Progress bars */}
       <div className="space-y-3 mb-4">
-        {/* Rewrap progress (if active) */}
-        {status.stage === 'rewrap' && (
-          <div>
-            <div className="flex justify-between text-xs text-hd-text-secondary mb-1">
-              <span>Rewrapping...</span>
-              <span>{status.progress.percentage.toFixed(1)}%</span>
-            </div>
-            <div className="progress-bar">
-              <div
-                className="progress-bar-fill bg-yellow-500"
-                style={{ width: `${status.progress.percentage}%` }}
-              />
-            </div>
-          </div>
-        )}
-
         {/* File progress */}
         {(status.stage === 'processing' || status.stage === 'encoding') && (
           <div>

@@ -2,7 +2,7 @@
  * Pipeline types for job processing and progress tracking
  */
 
-export type PipelineStage = 'idle' | 'rewrap' | 'processing' | 'encoding' | 'verifying' | 'complete' | 'failed';
+export type PipelineStage = 'idle' | 'processing' | 'encoding' | 'verifying' | 'complete' | 'failed';
 
 export interface PipelineProgress {
   stage: PipelineStage;
@@ -19,7 +19,6 @@ export type PipelineEvent =
   | { type: 'job:completed'; jobId: string; outputFile: string; durationMs: number }
   | { type: 'job:failed'; jobId: string; error: string; stage: PipelineStage }
   | { type: 'job:cancelled'; jobId: string }
-  | { type: 'progress:rewrap'; currentFrame: number; totalFrames: number; percentage: number }
   | { type: 'progress:processing'; currentFrame: number; totalFrames: number; fps: number; percentage: number }
   | { type: 'progress:encoding'; currentFrame: number; totalFrames: number; fps: number; percentage: number }
   | { type: 'batch:started'; totalFiles: number }
@@ -82,7 +81,7 @@ export interface LogEntry {
   timestamp: number;
   level: 'info' | 'warn' | 'error' | 'debug';
   message: string;
-  source?: 'vspipe' | 'ffmpeg' | 'rewrap' | 'system';
+  source?: 'vspipe' | 'ffmpeg' | 'system';
 }
 
 // Default pipeline status
@@ -108,6 +107,4 @@ export const PROGRESS_PATTERNS = {
   ffmpeg: /frame=\s*(\d+)\s+fps=\s*([\d.]+)/,
   // VapourSynth frame output
   vspipe: /Frame:\s*(\d+)\s*\/\s*(\d+)/,
-  // Rewrap progress
-  rewrap: /Progress:\s*(\d+(?:\.\d+)?)\s*%/,
 };

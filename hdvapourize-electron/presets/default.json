@@ -43,6 +43,7 @@
       "horizontalBlend": 0.5
     },
     "upscaling": {
+      "enabled": true,
       "nnSize": "32x6",
       "neuronCount": 256,
       "qualityLevel": 2,

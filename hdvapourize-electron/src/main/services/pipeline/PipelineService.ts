@@ -1,6 +1,6 @@
 /**
  * Pipeline Service - Orchestrates the video processing pipeline
- * Spawns rewrap.py → vspipe → ffmpeg (matching the original Python implementation)
+ * Spawns vspipe (upscale.vpy) → ffmpeg for deinterlacing, upscaling, and encoding
  */
 
 import { EventEmitter } from 'events';
@@ -17,7 +17,6 @@ interface ActiveJob {
   parameters: ProcessingParameters;
   vspipeProcess: ChildProcess | null;
   ffmpegProcess: ChildProcess | null;
-  rewrapProcess: ChildProcess | null;
   startTime: number;
   totalFrames: number;
   currentFrame: number;
@@ -78,7 +77,6 @@ export class PipelineService extends EventEmitter {
       parameters,
       vspipeProcess: null,
       ffmpegProcess: null,
-      rewrapProcess: null,
       startTime: Date.now(),
       totalFrames,
       currentFrame: 0,
@@ -244,6 +242,7 @@ export class PipelineService extends EventEmitter {
       horizontal_smoothing: parameters.chroma.horizontalSmoothing,
       horizontal_blend: parameters.chroma.horizontalBlend,
       // Upscaling params
+      enable_upscaling: parameters.upscaling.enabled,
       nn_size: parameters.upscaling.nnSize,
       neuron_count: parameters.upscaling.neuronCount,
       quality_level: parameters.upscaling.qualityLevel,
@@ -252,6 +251,24 @@ export class PipelineService extends EventEmitter {
       // Format params
       output_format: parameters.format.outputFormat,
       dithering: parameters.format.dithering,
+      // Color space params
+      source_colorspace: parameters.color.sourceColorSpace,
+      target_colorspace: parameters.color.targetColorSpace,
+      source_transfer: parameters.color.sourceTransfer,
+      target_transfer: parameters.color.targetTransfer,
+      chroma_resample: parameters.color.chromaResample,
+      tonemapping: parameters.color.tonemapping,
+      tonemapping_method: parameters.color.tonemappingMethod,
+      // Framerate params
+      framerate_mode: parameters.framerate.mode,
+      target_framerate: parameters.framerate.targetFramerate === 'custom'
+        ? parameters.framerate.customFramerate
+        : parseFloat(parameters.framerate.targetFramerate),
+      interpolation_method: parameters.framerate.interpolationMethod,
+      decimate_method: parameters.framerate.decimateMethod,
+      decimate_pattern: parameters.framerate.decimatePattern,
+      deduplicate_frames: parameters.framerate.deduplicateFrames,
+      deduplicate_threshold: parameters.framerate.deduplicateThreshold,
       // Debug
       debug: parameters.advanced.debugOutput,
     };
@@ -280,10 +297,16 @@ export class PipelineService extends EventEmitter {
   }
 
   private buildFfmpegArgs(outputPath: string, parameters: ProcessingParameters, videoInfo: VideoInfo): string[] {
-    // Calculate output dimensions after NNEDI3 2x upscale
-    // The upscale.vpy script doubles both dimensions
-    const expectedWidth = videoInfo.width * 2;
-    const expectedHeight = videoInfo.height * 2;
+    // Calculate output dimensions
+    // Square-pixel conversion: DAR 16:9 applied first, then optional NNEDI3 2x upscale
+    const dar = 16 / 9;
+    let baseWidth = Math.round(dar * videoInfo.height);
+    if (baseWidth % 2) baseWidth += 1;
+    const baseHeight = videoInfo.height;
+
+    const scaleFactor = parameters.upscaling.enabled ? 2 : 1;
+    const expectedWidth = baseWidth * scaleFactor;
+    const expectedHeight = baseHeight * scaleFactor;
     const fps = this.getTargetFramerate(parameters, videoInfo);
 
     const args: string[] = [
@@ -685,7 +708,6 @@ export class PipelineService extends EventEmitter {
     // Kill processes
     this.activeJob.vspipeProcess?.kill('SIGTERM');
     this.activeJob.ffmpegProcess?.kill('SIGTERM');
-    this.activeJob.rewrapProcess?.kill('SIGTERM');
 
     this.emitEvent({ type: 'job:cancelled', jobId: currentJobId });
     this.cleanup();

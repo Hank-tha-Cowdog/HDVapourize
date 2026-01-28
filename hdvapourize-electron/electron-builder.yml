@@ -11,15 +11,14 @@ files:
   - package.json
 
 extraResources:
-  - from: ../resources/linux-x64
+  - from: resources/linux-x64
     to: resources/linux-x64
     filter:
       - "**/*"
-  - from: ../scripts
+  - from: scripts
     to: scripts
     filter:
       - "**/*.vpy"
-      - "**/*.py"
   - from: presets
     to: presets
     filter:

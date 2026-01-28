@@ -156,6 +156,10 @@ export interface DependencyStatus {
     lsmas: boolean;
     nnedi3: boolean;
     mvtools: boolean;
+    eedi3: boolean;
+    removegrain: boolean;
+    fmtconv: boolean;
+    tivtc: boolean;
   };
   pythonLibs: {
     havsfunc: boolean;

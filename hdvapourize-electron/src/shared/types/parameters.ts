@@ -61,6 +61,7 @@ export type EdgeType = 'Rectangle' | 'Ellipse';
 export type FieldProcessing = 'Auto' | 'Top Field' | 'Bottom Field';
 
 export interface UpscalingParameters {
+  enabled: boolean; // Whether to apply NNEDI3 2x upscaling
   nnSize: NNSize;
   neuronCount: NeuronCount;
   qualityLevel: number; // 1-2, default: 2
@@ -218,6 +219,7 @@ export const DEFAULT_PARAMETERS: ProcessingParameters = {
     horizontalBlend: 0.5,
   },
   upscaling: {
+    enabled: true,
     nnSize: '32x6',
     neuronCount: 256,
     qualityLevel: 2,

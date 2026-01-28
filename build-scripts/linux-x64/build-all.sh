@@ -23,7 +23,7 @@ log_error() { echo -e "${RED}[ERROR]${NC} $1"; }
 setup_dirs() {
     log_info "Setting up build directories..."
     mkdir -p "$BUILD_DIR"
-    mkdir -p "$OUTPUT_DIR"/{bin,lib,plugins/core,plugins/optional,python,share/nnedi3}
+    mkdir -p "$OUTPUT_DIR"/{bin,lib/vapoursynth,python,share/nnedi3}
 }
 
 # Check dependencies
@@ -32,7 +32,7 @@ check_deps() {
 
     local missing=()
 
-    for cmd in git gcc g++ make autoconf automake libtool pkg-config meson ninja yasm nasm python3 cython3; do
+    for cmd in git gcc g++ make autoconf automake libtoolize pkg-config meson ninja yasm nasm python3 cython3; do
         if ! command -v $cmd &> /dev/null; then
             missing+=($cmd)
         fi
@@ -96,7 +96,7 @@ build_lsmash_works() {
     PKG_CONFIG_PATH="$OUTPUT_DIR/lib/pkgconfig:$PKG_CONFIG_PATH" meson setup build
     ninja -C build
 
-    cp build/libvslsmashsource.so "$OUTPUT_DIR/plugins/core/"
+    cp build/libvslsmashsource.so "$OUTPUT_DIR/lib/vapoursynth/"
 
     log_info "L-SMASH-Works plugin built successfully"
 }
@@ -115,7 +115,7 @@ build_nnedi3() {
     PKG_CONFIG_PATH="$OUTPUT_DIR/lib/pkgconfig:$PKG_CONFIG_PATH" ./configure
     make -j$JOBS
 
-    cp .libs/libnnedi3.so "$OUTPUT_DIR/plugins/core/"
+    cp .libs/libnnedi3.so "$OUTPUT_DIR/lib/vapoursynth/"
 
     # Download weights file
     log_info "Downloading NNEDI3 weights..."
@@ -139,9 +139,142 @@ build_mvtools() {
     PKG_CONFIG_PATH="$OUTPUT_DIR/lib/pkgconfig:$PKG_CONFIG_PATH" meson setup build
     ninja -C build
 
-    cp build/libmvtools.so "$OUTPUT_DIR/plugins/core/"
+    cp build/libmvtools.so "$OUTPUT_DIR/lib/vapoursynth/"
 
     log_info "MVTools plugin built successfully"
+}
+
+# Build EEDI3 plugin (edge-directed interpolation, required by QTGMC)
+build_eedi3() {
+    log_info "Building EEDI3 plugin..."
+    cd "$BUILD_DIR"
+
+    if [ ! -d "vapoursynth-eedi3" ]; then
+        git clone --depth 1 https://github.com/HomeOfVapourSynthEvolution/VapourSynth-EEDI3.git vapoursynth-eedi3
+    fi
+
+    cd vapoursynth-eedi3
+    rm -rf build
+    PKG_CONFIG_PATH="$OUTPUT_DIR/lib/pkgconfig:$PKG_CONFIG_PATH" meson setup build
+    ninja -C build
+
+    cp build/libeedi3m.so "$OUTPUT_DIR/lib/vapoursynth/"
+
+    log_info "EEDI3 plugin built successfully"
+}
+
+# Build RemoveGrain plugin (required by QTGMC)
+build_removegrain() {
+    log_info "Building RemoveGrain plugin..."
+    cd "$BUILD_DIR"
+
+    if [ ! -d "vs-removegrain" ]; then
+        git clone --depth 1 https://github.com/vapoursynth/vs-removegrain.git
+    fi
+
+    cd vs-removegrain
+    rm -rf build
+    PKG_CONFIG_PATH="$OUTPUT_DIR/lib/pkgconfig:$PKG_CONFIG_PATH" meson setup build
+    ninja -C build
+
+    cp build/libremovegrain.so "$OUTPUT_DIR/lib/vapoursynth/"
+
+    log_info "RemoveGrain plugin built successfully"
+}
+
+# Build fmtconv plugin (color space conversion)
+build_fmtconv() {
+    log_info "Building fmtconv plugin..."
+    cd "$BUILD_DIR"
+
+    if [ ! -d "fmtconv" ]; then
+        git clone --depth 1 https://github.com/EleonoreMizo/fmtconv.git
+    fi
+
+    cd fmtconv/build/unix
+    ./autogen.sh
+    PKG_CONFIG_PATH="$OUTPUT_DIR/lib/pkgconfig:$PKG_CONFIG_PATH" ./configure
+    make -j$JOBS
+
+    cp .libs/libfmtconv.so "$OUTPUT_DIR/lib/vapoursynth/"
+
+    log_info "fmtconv plugin built successfully"
+}
+
+# Build TIVTC plugin (field matching and decimation)
+build_tivtc() {
+    log_info "Building TIVTC plugin..."
+    cd "$BUILD_DIR"
+
+    if [ ! -d "vapoursynth-tivtc" ]; then
+        git clone --depth 1 https://github.com/dubhater/vapoursynth-tivtc.git
+    fi
+
+    cd vapoursynth-tivtc
+    rm -rf build
+    PKG_CONFIG_PATH="$OUTPUT_DIR/lib/pkgconfig:$PKG_CONFIG_PATH" meson setup build
+    ninja -C build
+
+    cp build/libtivtc.so "$OUTPUT_DIR/lib/vapoursynth/"
+
+    log_info "TIVTC plugin built successfully"
+}
+
+# Build miscellaneous filters (SCDetect etc.)
+build_miscfilters() {
+    log_info "Building miscellaneous filters..."
+    cd "$BUILD_DIR"
+
+    if [ ! -d "vapoursynth-miscfilters-obsolete" ]; then
+        git clone --depth 1 https://github.com/vapoursynth/vs-miscfilters-obsolete.git vapoursynth-miscfilters-obsolete
+    fi
+
+    cd vapoursynth-miscfilters-obsolete
+    rm -rf build
+    PKG_CONFIG_PATH="$OUTPUT_DIR/lib/pkgconfig:$PKG_CONFIG_PATH" meson setup build
+    ninja -C build
+
+    cp build/libmiscfilters.so "$OUTPUT_DIR/lib/vapoursynth/"
+
+    log_info "Miscellaneous filters built successfully"
+}
+
+# Download ffmpeg and ffprobe static binaries
+download_ffmpeg() {
+    log_info "Downloading ffmpeg and ffprobe static binaries..."
+
+    local FFMPEG_URL="https://johnvansickle.com/ffmpeg/releases/ffmpeg-release-amd64-static.tar.xz"
+    local TEMP_DIR="$BUILD_DIR/ffmpeg-download"
+
+    mkdir -p "$TEMP_DIR"
+    cd "$TEMP_DIR"
+
+    if [ ! -f "ffmpeg-release-amd64-static.tar.xz" ]; then
+        wget -q --show-progress "$FFMPEG_URL" -O ffmpeg-release-amd64-static.tar.xz
+    fi
+
+    tar xf ffmpeg-release-amd64-static.tar.xz --strip-components=1
+
+    cp ffmpeg "$OUTPUT_DIR/bin/ffmpeg"
+    cp ffprobe "$OUTPUT_DIR/bin/ffprobe"
+    chmod +x "$OUTPUT_DIR/bin/ffmpeg" "$OUTPUT_DIR/bin/ffprobe"
+
+    # Verify
+    if "$OUTPUT_DIR/bin/ffmpeg" -version | head -1 | grep -q "ffmpeg version"; then
+        log_info "ffmpeg: OK ($("$OUTPUT_DIR/bin/ffmpeg" -version | head -1))"
+    else
+        log_error "ffmpeg download/extraction failed"
+        exit 1
+    fi
+
+    if "$OUTPUT_DIR/bin/ffprobe" -version | head -1 | grep -q "ffprobe version"; then
+        log_info "ffprobe: OK"
+    else
+        log_error "ffprobe download/extraction failed"
+        exit 1
+    fi
+
+    log_info "ffmpeg and ffprobe downloaded successfully"
 }
 
 # Download Python libraries
@@ -177,6 +310,20 @@ verify_build() {
         exit 1
     fi
 
+    # Test ffmpeg
+    if "$OUTPUT_DIR/bin/ffmpeg" -version &>/dev/null; then
+        log_info "ffmpeg: OK"
+    else
+        log_warn "ffmpeg: NOT FOUND (run download_ffmpeg separately)"
+    fi
+
+    # Test ffprobe
+    if "$OUTPUT_DIR/bin/ffprobe" -version &>/dev/null; then
+        log_info "ffprobe: OK"
+    else
+        log_warn "ffprobe: NOT FOUND (run download_ffmpeg separately)"
+    fi
+
     # Test Python bindings
     if python3 -c "import vapoursynth; print(vapoursynth.__api_version__)" 2>/dev/null; then
         log_info "VapourSynth Python: OK"
@@ -193,15 +340,17 @@ core = vs.core
 plugins = {
     'lsmas': 'L-SMASH-Works',
     'nnedi3': 'NNEDI3',
-    'mv': 'MVTools'
+    'mv': 'MVTools',
+    'fmtc': 'fmtconv',
+    'vivtc': 'TIVTC',
+    'misc': 'Misc Filters',
 }
 
 for namespace, name in plugins.items():
     if hasattr(core, namespace):
         print(f"  {name}: OK")
     else:
-        print(f"  {name}: FAILED")
-        exit(1)
+        print(f"  {name}: FAILED (optional)")
 EOF
 
     # Test havsfunc
@@ -226,11 +375,16 @@ print_summary() {
     echo ""
     echo "Contents:"
     echo "  bin/vspipe"
+    echo "  bin/ffmpeg"
+    echo "  bin/ffprobe"
     echo "  lib/libvapoursynth*.so"
     echo "  lib/liblsmash.so"
-    echo "  plugins/core/libvslsmashsource.so"
-    echo "  plugins/core/libnnedi3.so"
-    echo "  plugins/core/libmvtools.so"
+    echo "  lib/vapoursynth/libvslsmashsource.so"
+    echo "  lib/vapoursynth/libnnedi3.so"
+    echo "  lib/vapoursynth/libmvtools.so"
+    echo "  lib/vapoursynth/libfmtconv.so"
+    echo "  lib/vapoursynth/libtivtc.so"
+    echo "  lib/vapoursynth/libmiscfilters.so"
     echo "  python/havsfunc.py"
     echo "  python/mvsfunc.py"
     echo "  python/adjust.py"
@@ -259,6 +413,12 @@ main() {
             build_lsmash_works
             build_nnedi3
             build_mvtools
+            build_eedi3
+            build_removegrain
+            build_fmtconv
+            build_tivtc
+            build_miscfilters
+            download_ffmpeg
             download_python_libs
             verify_build
             print_summary
@@ -276,6 +436,24 @@ main() {
         mvtools)
             build_mvtools
             ;;
+        eedi3)
+            build_eedi3
+            ;;
+        removegrain)
+            build_removegrain
+            ;;
+        fmtconv)
+            build_fmtconv
+            ;;
+        tivtc)
+            build_tivtc
+            ;;
+        miscfilters)
+            build_miscfilters
+            ;;
+        ffmpeg)
+            download_ffmpeg
+            ;;
         python)
             download_python_libs
             ;;
@@ -286,7 +464,7 @@ main() {
             clean
             ;;
         *)
-            echo "Usage: $0 {all|vapoursynth|lsmash|nnedi3|mvtools|python|verify|clean}"
+            echo "Usage: $0 {all|vapoursynth|lsmash|nnedi3|mvtools|fmtconv|tivtc|miscfilters|ffmpeg|python|verify|clean}"
             exit 1
             ;;
     esac

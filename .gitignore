@@ -35,3 +35,11 @@ build/
 
 # Logs
 *.log
+
+# Build artifacts and bundled binaries
+hdvapourize-electron/resources/
+hdvapourize-electron/release/
+build-scripts/*/output/
+
+# NFS temp files
+.nfs*
