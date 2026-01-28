@@ -1,0 +1,5 @@
+# HDVapourize UI Dependencies
+
+# The user interface is built using Python's standard Tkinter library,
+# which is included with most Python installations and does not require a separate install.
+# No other external libraries are used at this time.
