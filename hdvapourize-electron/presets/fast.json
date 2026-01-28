@@ -1,0 +1,100 @@
+{
+  "id": "builtin-fast",
+  "name": "Fast",
+  "description": "Optimized for speed while maintaining good quality",
+  "isBuiltIn": true,
+  "createdAt": 1704067200000,
+  "modifiedAt": 1704067200000,
+  "tags": ["fast", "preview"],
+  "parameters": {
+    "performance": {
+      "threadCount": 16
+    },
+    "source": {
+      "filter": "Auto-detect"
+    },
+    "qtgmc": {
+      "preset": "Fast",
+      "fieldOrder": "TFF",
+      "sourceMatching": 1,
+      "losslessMode": 0,
+      "sharpening": 0.0,
+      "matchEnhancement": 0.5,
+      "tr0": 1,
+      "tr1": 1,
+      "tr2": 1,
+      "enableNoiseProcessing": false,
+      "noiseRestoration": 0.0,
+      "ezDenoise": 0.0,
+      "chromaMotion": true,
+      "chromaNoise": false,
+      "preciseMode": false,
+      "rep0": 2,
+      "rep2": 2,
+      "borderHandling": true,
+      "frameRate": "Convert to Half"
+    },
+    "chroma": {
+      "prevFrameWeight": 0.2,
+      "twoFrameWeight": 0.1,
+      "verticalStrength": "Light",
+      "aggressiveModeThresh": 5,
+      "horizontalSmoothing": false,
+      "horizontalBlend": 0.5
+    },
+    "upscaling": {
+      "nnSize": "16x6",
+      "neuronCount": 64,
+      "qualityLevel": 1,
+      "edgeType": "Rectangle",
+      "fieldProcessing": "Top Field"
+    },
+    "format": {
+      "outputFormat": "YUV422P10",
+      "dithering": "Ordered"
+    },
+    "codec": {
+      "codec": "h264",
+      "container": "mp4",
+      "proresProfile": "lt",
+      "dnxProfile": "dnxhr_sq",
+      "ffv1Slices": 12,
+      "h26xPreset": "fast",
+      "h26xCrf": 20,
+      "h26xBitrate": 0,
+      "h26xTune": "film"
+    },
+    "color": {
+      "sourceColorSpace": "auto",
+      "targetColorSpace": "rec709",
+      "sourceTransfer": "auto",
+      "targetTransfer": "bt709",
+      "chromaResample": true,
+      "tonemapping": false,
+      "tonemappingMethod": "hable"
+    },
+    "hdr": {
+      "enabled": false,
+      "format": "none",
+      "masteringDisplay": "none",
+      "maxCLL": 1000,
+      "maxFALL": 400,
+      "injectMetadata": true
+    },
+    "framerate": {
+      "mode": "keep",
+      "targetFramerate": "25",
+      "customFramerate": 25,
+      "interpolationMethod": "blend",
+      "decimateMethod": "dup",
+      "decimatePattern": "2:3",
+      "deduplicateFrames": false,
+      "deduplicateThreshold": 0.95
+    },
+    "advanced": {
+      "debugOutput": false,
+      "gpuMonitoring": false,
+      "performanceProfiling": false
+    }
+  }
+}

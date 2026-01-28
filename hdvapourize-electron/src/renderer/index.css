@@ -1,0 +1,186 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom scrollbar styles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a2e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3d3d5c;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4d4d6c;
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid #e94560;
+  outline-offset: 2px;
+}
+
+/* Custom component styles */
+@layer components {
+  /* Input fields */
+  .input-field {
+    @apply w-full px-3 py-2 bg-hd-bg-secondary border border-hd-border rounded-md
+           text-hd-text-primary placeholder-hd-text-muted
+           focus:border-hd-accent-primary focus:ring-1 focus:ring-hd-accent-primary
+           transition-colors;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply px-4 py-2 bg-hd-accent-primary text-white rounded-md
+           hover:bg-opacity-90 active:bg-opacity-80
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-all;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 bg-hd-bg-tertiary text-hd-text-primary rounded-md
+           border border-hd-border
+           hover:bg-hd-border active:bg-hd-border-light
+           disabled:opacity-50 disabled:cursor-not-allowed
+           transition-all;
+  }
+
+  /* Select dropdown */
+  .select-field {
+    @apply w-full px-3 py-2 bg-hd-bg-secondary border border-hd-border rounded-md
+           text-hd-text-primary cursor-pointer
+           focus:border-hd-accent-primary focus:ring-1 focus:ring-hd-accent-primary
+           transition-colors appearance-none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23a0a0a0' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 0.5rem center;
+    background-repeat: no-repeat;
+    background-size: 1.5em 1.5em;
+    padding-right: 2.5rem;
+  }
+
+  /* Slider */
+  .slider {
+    @apply w-full h-2 bg-hd-bg-tertiary rounded-lg appearance-none cursor-pointer;
+  }
+
+  .slider::-webkit-slider-thumb {
+    @apply appearance-none w-4 h-4 bg-hd-accent-primary rounded-full cursor-pointer
+           hover:bg-opacity-90;
+  }
+
+  /* Checkbox */
+  .checkbox {
+    @apply w-4 h-4 bg-hd-bg-secondary border border-hd-border rounded
+           text-hd-accent-primary cursor-pointer
+           focus:ring-2 focus:ring-hd-accent-primary focus:ring-offset-0
+           checked:bg-hd-accent-primary checked:border-hd-accent-primary;
+  }
+
+  /* Card */
+  .card {
+    @apply bg-hd-bg-secondary border border-hd-border rounded-lg p-4;
+  }
+
+  /* Panel header */
+  .panel-header {
+    @apply flex items-center justify-between px-4 py-3 bg-hd-bg-tertiary
+           border-b border-hd-border cursor-pointer select-none;
+  }
+
+  /* Collapsible section */
+  .collapsible-content {
+    @apply overflow-hidden transition-all duration-200;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    @apply h-2 bg-hd-bg-tertiary rounded-full overflow-hidden;
+  }
+
+  .progress-bar-fill {
+    @apply h-full bg-hd-accent-primary transition-all duration-150;
+  }
+
+  /* Badge */
+  .badge {
+    @apply inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full;
+  }
+
+  .badge-success {
+    @apply bg-green-900 text-green-300;
+  }
+
+  .badge-error {
+    @apply bg-red-900 text-red-300;
+  }
+
+  .badge-warning {
+    @apply bg-yellow-900 text-yellow-300;
+  }
+
+  .badge-info {
+    @apply bg-blue-900 text-blue-300;
+  }
+}
+
+/* Animation for collapsible sections */
+.collapsible-enter {
+  max-height: 0;
+  opacity: 0;
+}
+
+.collapsible-enter-active {
+  max-height: 1000px;
+  opacity: 1;
+  transition: max-height 200ms ease-out, opacity 200ms ease-out;
+}
+
+.collapsible-exit {
+  max-height: 1000px;
+  opacity: 1;
+}
+
+.collapsible-exit-active {
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 200ms ease-in, opacity 200ms ease-in;
+}
+
+/* Drag and drop styles */
+.drop-zone {
+  @apply border-2 border-dashed border-hd-border rounded-lg
+         transition-all duration-200;
+}
+
+.drop-zone-active {
+  @apply border-hd-accent-primary bg-hd-accent-primary bg-opacity-10;
+}
+
+/* Log viewer styles */
+.log-entry {
+  @apply font-mono text-sm leading-relaxed px-2 py-0.5;
+}
+
+.log-entry-info {
+  @apply text-hd-text-primary;
+}
+
+.log-entry-warn {
+  @apply text-yellow-400;
+}
+
+.log-entry-error {
+  @apply text-red-400;
+}
+
+.log-entry-debug {
+  @apply text-hd-text-muted;
+}

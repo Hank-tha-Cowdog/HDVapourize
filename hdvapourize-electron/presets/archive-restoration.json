@@ -1,0 +1,100 @@
+{
+  "id": "builtin-archive-restoration",
+  "name": "Archive Restoration",
+  "description": "Optimized for restoring old archive footage with noise reduction",
+  "isBuiltIn": true,
+  "createdAt": 1704067200000,
+  "modifiedAt": 1704067200000,
+  "tags": ["archive", "restoration", "denoise"],
+  "parameters": {
+    "performance": {
+      "threadCount": 8
+    },
+    "source": {
+      "filter": "Auto-detect"
+    },
+    "qtgmc": {
+      "preset": "Slower",
+      "fieldOrder": "TFF",
+      "sourceMatching": 3,
+      "losslessMode": 2,
+      "sharpening": 0.2,
+      "matchEnhancement": 0.95,
+      "tr0": 2,
+      "tr1": 2,
+      "tr2": 2,
+      "enableNoiseProcessing": true,
+      "noiseRestoration": 0.5,
+      "ezDenoise": 3.0,
+      "chromaMotion": true,
+      "chromaNoise": true,
+      "preciseMode": true,
+      "rep0": 4,
+      "rep2": 4,
+      "borderHandling": true,
+      "frameRate": "Convert to Half"
+    },
+    "chroma": {
+      "prevFrameWeight": 0.4,
+      "twoFrameWeight": 0.3,
+      "verticalStrength": "Strong",
+      "aggressiveModeThresh": 5,
+      "horizontalSmoothing": true,
+      "horizontalBlend": 0.6
+    },
+    "upscaling": {
+      "nnSize": "32x6",
+      "neuronCount": 256,
+      "qualityLevel": 2,
+      "edgeType": "Rectangle",
+      "fieldProcessing": "Top Field"
+    },
+    "format": {
+      "outputFormat": "YUV422P10",
+      "dithering": "Error Diffusion"
+    },
+    "codec": {
+      "codec": "prores",
+      "container": "mov",
+      "proresProfile": "4444",
+      "dnxProfile": "dnxhr_hqx",
+      "ffv1Slices": 16,
+      "h26xPreset": "slow",
+      "h26xCrf": 18,
+      "h26xBitrate": 0,
+      "h26xTune": "grain"
+    },
+    "color": {
+      "sourceColorSpace": "rec601_625",
+      "targetColorSpace": "dci_p3",
+      "sourceTransfer": "auto",
+      "targetTransfer": "bt709",
+      "chromaResample": true,
+      "tonemapping": false,
+      "tonemappingMethod": "hable"
+    },
+    "hdr": {
+      "enabled": false,
+      "format": "none",
+      "masteringDisplay": "none",
+      "maxCLL": 1000,
+      "maxFALL": 400,
+      "injectMetadata": true
+    },
+    "framerate": {
+      "mode": "keep",
+      "targetFramerate": "25",
+      "customFramerate": 25,
+      "interpolationMethod": "mvtools",
+      "decimateMethod": "dup",
+      "decimatePattern": "2:3",
+      "deduplicateFrames": false,
+      "deduplicateThreshold": 0.95
+    },
+    "advanced": {
+      "debugOutput": false,
+      "gpuMonitoring": false,
+      "performanceProfiling": false
+    }
+  }
+}

@@ -1,0 +1,74 @@
+appId: com.hdvapourize.app
+productName: HDVapourize
+copyright: Copyright © 2024 HDVapourize Team
+
+directories:
+  output: release
+  buildResources: build
+
+files:
+  - dist/**/*
+  - package.json
+
+extraResources:
+  - from: ../resources/linux-x64
+    to: resources/linux-x64
+    filter:
+      - "**/*"
+  - from: ../scripts
+    to: scripts
+    filter:
+      - "**/*.vpy"
+      - "**/*.py"
+  - from: presets
+    to: presets
+    filter:
+      - "**/*.json"
+
+linux:
+  target:
+    - target: AppImage
+      arch:
+        - x64
+    - target: deb
+      arch:
+        - x64
+  category: AudioVideo
+  icon: build/icons
+  maintainer: HDVapourize Team
+  synopsis: Professional video deinterlacing and upscaling
+  description: >
+    HDVapourize is a professional video processing application that uses
+    VapourSynth for high-quality deinterlacing and upscaling of video content.
+
+appImage:
+  artifactName: ${productName}-${version}-${arch}.AppImage
+
+deb:
+  artifactName: ${productName}-${version}-${arch}.deb
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  category: public.app-category.video
+  icon: build/icons/icon.icns
+  hardenedRuntime: true
+  gatekeeperAssess: false
+
+dmg:
+  artifactName: ${productName}-${version}-${arch}.dmg
+
+publish:
+  provider: generic
+  url: https://example.com/releases
