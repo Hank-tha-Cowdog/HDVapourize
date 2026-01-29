@@ -2,8 +2,9 @@
  * Electron main process entry point
  */
 
-import { app, BrowserWindow, ipcMain, shell } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, protocol, net } from 'electron';
 import { join } from 'path';
+import { pathToFileURL } from 'url';
 import { PluginManager } from './services/plugins/PluginManager';
 import { registerPipelineIPC } from './ipc/pipeline.ipc';
 import { registerPresetsIPC } from './ipc/presets.ipc';
@@ -18,6 +19,20 @@ if (isDev && process.platform === 'linux') {
   app.commandLine.appendSwitch('no-sandbox');
 }
 
+// Register custom protocol scheme for serving preview images
+// This must be called before app 'ready' event
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'preview',
+    privileges: {
+      secure: true,
+      supportFetchAPI: true,
+      bypassCSP: true,
+      stream: true,
+    },
+  },
+]);
+
 let mainWindow: BrowserWindow | null = null;
 let pluginManager: PluginManager | null = null;
 
@@ -29,7 +44,7 @@ function createWindow(): void {
     minWidth: 1024,
     minHeight: 700,
     title: 'HDVapourize',
-    backgroundColor: '#1a1a2e',
+    backgroundColor: '#0a0a0f',
     show: false,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
@@ -47,7 +62,6 @@ function createWindow(): void {
   // Load the app
   if (isDev) {
     mainWindow.loadURL('http://localhost:5173');
-    mainWindow.webContents.openDevTools();
   } else {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'));
   }
@@ -146,6 +160,14 @@ function registerWindowIPC(): void {
 
 // App lifecycle
 app.whenReady().then(async () => {
+  // Register protocol handler for preview:// URLs
+  // Maps preview://path/to/file to local filesystem
+  protocol.handle('preview', (request) => {
+    const url = new URL(request.url);
+    const filePath = decodeURIComponent(url.pathname);
+    return net.fetch(pathToFileURL(filePath).href);
+  });
+
   await initializeApp();
   createWindow();
 

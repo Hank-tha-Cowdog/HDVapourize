@@ -9,22 +9,28 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #1a1a2e;
+  background: #0a0a0f;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #3d3d5c;
+  background: #353545;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4d4d6c;
+  background: #454555;
 }
 
-/* Focus styles */
+/* Focus styles - cyan glow */
 *:focus-visible {
-  outline: 2px solid #e94560;
+  outline: 2px solid #00d4ff;
   outline-offset: 2px;
+}
+
+/* Selection color */
+::selection {
+  background: #00d4ff40;
+  color: #ffffff;
 }
 
 /* Custom component styles */
@@ -34,23 +40,27 @@
     @apply w-full px-3 py-2 bg-hd-bg-secondary border border-hd-border rounded-md
            text-hd-text-primary placeholder-hd-text-muted
            focus:border-hd-accent-primary focus:ring-1 focus:ring-hd-accent-primary
-           transition-colors;
+           hover:border-hd-border-light
+           transition-all duration-200;
   }
 
-  /* Buttons */
+  /* Buttons - Primary with glow */
   .btn-primary {
-    @apply px-4 py-2 bg-hd-accent-primary text-white rounded-md
-           hover:bg-opacity-90 active:bg-opacity-80
-           disabled:opacity-50 disabled:cursor-not-allowed
-           transition-all;
+    @apply px-4 py-2 bg-hd-accent-primary text-black font-medium rounded-md
+           hover:shadow-glow-md hover:brightness-110
+           active:brightness-90 active:scale-[0.98]
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none
+           transition-all duration-200;
   }
 
+  /* Buttons - Secondary with subtle glow on hover */
   .btn-secondary {
     @apply px-4 py-2 bg-hd-bg-tertiary text-hd-text-primary rounded-md
            border border-hd-border
-           hover:bg-hd-border active:bg-hd-border-light
+           hover:border-hd-accent-primary hover:shadow-glow-sm
+           active:bg-hd-border active:scale-[0.98]
            disabled:opacity-50 disabled:cursor-not-allowed
-           transition-all;
+           transition-all duration-200;
   }
 
   /* Select dropdown */
@@ -58,41 +68,59 @@
     @apply w-full px-3 py-2 bg-hd-bg-secondary border border-hd-border rounded-md
            text-hd-text-primary cursor-pointer
            focus:border-hd-accent-primary focus:ring-1 focus:ring-hd-accent-primary
-           transition-colors appearance-none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%23a0a0a0' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
+           hover:border-hd-border-light
+           transition-all duration-200 appearance-none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3E%3Cpath stroke='%2300d4ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3E%3C/svg%3E");
     background-position: right 0.5rem center;
     background-repeat: no-repeat;
     background-size: 1.5em 1.5em;
     padding-right: 2.5rem;
   }
 
-  /* Slider */
+  /* Slider track */
   .slider {
     @apply w-full h-2 bg-hd-bg-tertiary rounded-lg appearance-none cursor-pointer;
   }
 
+  /* Slider thumb with glow */
   .slider::-webkit-slider-thumb {
     @apply appearance-none w-4 h-4 bg-hd-accent-primary rounded-full cursor-pointer
-           hover:bg-opacity-90;
+           shadow-glow-sm transition-all duration-200;
   }
 
-  /* Checkbox */
+  .slider::-webkit-slider-thumb:hover {
+    @apply shadow-glow-md scale-110;
+  }
+
+  .slider::-webkit-slider-thumb:active {
+    @apply shadow-glow-lg scale-105;
+  }
+
+  /* Checkbox with glow when checked */
   .checkbox {
     @apply w-4 h-4 bg-hd-bg-secondary border border-hd-border rounded
            text-hd-accent-primary cursor-pointer
-           focus:ring-2 focus:ring-hd-accent-primary focus:ring-offset-0
-           checked:bg-hd-accent-primary checked:border-hd-accent-primary;
+           focus:ring-2 focus:ring-hd-accent-primary focus:ring-offset-0 focus:ring-offset-hd-bg-primary
+           checked:bg-hd-accent-primary checked:border-hd-accent-primary
+           hover:border-hd-accent-primary
+           transition-all duration-200;
   }
 
-  /* Card */
+  /* Card with subtle border glow on hover */
   .card {
-    @apply bg-hd-bg-secondary border border-hd-border rounded-lg p-4;
+    @apply bg-hd-bg-secondary border border-hd-border rounded-lg p-4
+           transition-all duration-300;
+  }
+
+  .card:hover {
+    @apply border-hd-border-light;
   }
 
   /* Panel header */
   .panel-header {
     @apply flex items-center justify-between px-4 py-3 bg-hd-bg-tertiary
-           border-b border-hd-border cursor-pointer select-none;
+           border-b border-hd-border cursor-pointer select-none
+           hover:bg-hd-border transition-colors duration-200;
   }
 
   /* Collapsible section */
@@ -100,34 +128,58 @@
     @apply overflow-hidden transition-all duration-200;
   }
 
-  /* Progress bar */
+  /* Progress bar with animated fill */
   .progress-bar {
     @apply h-2 bg-hd-bg-tertiary rounded-full overflow-hidden;
   }
 
   .progress-bar-fill {
-    @apply h-full bg-hd-accent-primary transition-all duration-150;
+    @apply h-full bg-gradient-to-r from-hd-accent-primary to-hd-accent-tertiary
+           transition-all duration-150 shadow-glow-sm;
   }
 
   /* Badge */
   .badge {
-    @apply inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full;
+    @apply inline-flex items-center px-2 py-0.5 text-xs font-medium rounded-full
+           transition-all duration-200;
   }
 
   .badge-success {
-    @apply bg-green-900 text-green-300;
+    @apply bg-green-900/50 text-green-400 border border-green-500/30;
   }
 
   .badge-error {
-    @apply bg-red-900 text-red-300;
+    @apply bg-red-900/50 text-red-400 border border-red-500/30;
   }
 
   .badge-warning {
-    @apply bg-yellow-900 text-yellow-300;
+    @apply bg-yellow-900/50 text-yellow-400 border border-yellow-500/30;
   }
 
   .badge-info {
-    @apply bg-blue-900 text-blue-300;
+    @apply bg-cyan-900/50 text-cyan-400 border border-cyan-500/30;
+  }
+
+  /* Toggle button (active state with glow) */
+  .toggle-btn {
+    @apply px-3 py-1.5 text-sm rounded-md transition-all duration-200
+           text-hd-text-muted hover:text-hd-text-primary hover:bg-hd-bg-tertiary;
+  }
+
+  .toggle-btn-active {
+    @apply bg-hd-accent-primary text-black shadow-glow-sm;
+  }
+
+  /* Toolbar button with hover glow */
+  .toolbar-btn {
+    @apply p-2 rounded-md text-hd-text-muted
+           hover:text-hd-accent-primary hover:bg-hd-bg-tertiary hover:shadow-glow-sm
+           active:scale-95
+           transition-all duration-200;
+  }
+
+  .toolbar-btn-active {
+    @apply text-hd-accent-primary bg-hd-bg-tertiary shadow-glow-sm;
   }
 }
 
@@ -154,14 +206,14 @@
   transition: max-height 200ms ease-in, opacity 200ms ease-in;
 }
 
-/* Drag and drop styles */
+/* Drag and drop styles with glow */
 .drop-zone {
   @apply border-2 border-dashed border-hd-border rounded-lg
          transition-all duration-200;
 }
 
 .drop-zone-active {
-  @apply border-hd-accent-primary bg-hd-accent-primary bg-opacity-10;
+  @apply border-hd-accent-primary bg-hd-accent-primary/10 shadow-glow-md;
 }
 
 /* Log viewer styles */
@@ -183,4 +235,23 @@
 
 .log-entry-debug {
   @apply text-hd-text-muted;
+}
+
+/* Preview slider handle - interactive cursor */
+.slider-handle {
+  @apply cursor-pointer transition-all duration-200;
+}
+
+.slider-handle:hover {
+  @apply scale-110 shadow-glow-md;
+}
+
+/* Neon text glow effect */
+.text-glow {
+  text-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+}
+
+/* Pulsing indicator for active/recording state */
+.pulse-indicator {
+  @apply w-2 h-2 rounded-full bg-hd-accent-primary animate-pulse-glow;
 }
